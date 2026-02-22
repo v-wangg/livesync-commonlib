@@ -169,6 +169,7 @@ export async function putDBEntry(
         const newDoc: PlainEntry | NewEntry = {
             children: savedNotes,
             _id: note._id,
+            path: note.path,
             ctime: note.ctime,
             mtime: note.mtime,
             size: note.size,
@@ -237,6 +238,7 @@ export async function getDBEntryMeta(env: DBFunctionEnvironment, path: string, o
             const doc: LoadedEntry & PouchDB.Core.IdMeta & PouchDB.Core.GetMeta = {
                 data: "",
                 _id: note._id,
+                path: (obj as any).path,
                 ctime: note.ctime,
                 mtime: note.mtime,
                 size: note.size,
@@ -265,6 +267,7 @@ export async function getDBEntryFromMeta(env: DBFunctionEnvironment, obj: Loaded
         const doc: LoadedEntry & PouchDB.Core.IdMeta = {
             data: note.data,
             _id: note._id,
+            path: note.path,
             ctime: note.ctime,
             mtime: note.mtime,
             size: note.size,
@@ -351,6 +354,7 @@ export async function getDBEntryFromMeta(env: DBFunctionEnvironment, obj: Loaded
             const doc: LoadedEntry & PouchDB.Core.IdMeta = {
                 data: data,
                 _id: obj._id,
+                path: obj.path,
                 ctime: obj.ctime,
                 mtime: obj.mtime,
                 size: obj.size,

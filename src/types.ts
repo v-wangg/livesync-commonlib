@@ -159,6 +159,7 @@ export interface DatabaseEntry {
 }
 
 export type Entry = DatabaseEntry & {
+    path?: string;
     ctime: number;
     mtime: number;
     size: number;
