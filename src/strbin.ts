@@ -135,7 +135,9 @@ function arrayBufferToBase64internalBrowser(buffer: DataView): Promise<string> {
     });
 }
 function arrayBufferToBase64internalNode(buffer: DataView): string {
-    const ret = Buffer.from(buffer.buffer).toString("base64");
+    // Honor the DataView's window; encoding buffer.buffer would emit the whole
+    // backing ArrayBuffer (wrong for any chunk past the first).
+    const ret = Buffer.from(buffer.buffer, buffer.byteOffset, buffer.byteLength).toString("base64");
     return ret;
 }
 const arrayBufferToBase64internal = typeof (window) !== "undefined" ? arrayBufferToBase64internalBrowser : arrayBufferToBase64internalNode;
@@ -184,9 +186,13 @@ const base64ToArrayBufferInternal = typeof (window) !== "undefined" ? base64ToAr
 
 function base64ToArrayBufferInternalNode(base64: string): ArrayBuffer {
     try {
-        return Buffer.from(base64, "base64").buffer;
+        // Buffer.from() draws from Node's shared pool, so `.buffer` is the whole
+        // 8KB slab (other buffers' bytes + padding). Slice to the decoded range.
+        const buf = Buffer.from(base64, "base64");
+        return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
     } catch (ex) {
-        return writeString(base64).buffer;
+        const u = writeString(base64);
+        return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
     }
 }
 
